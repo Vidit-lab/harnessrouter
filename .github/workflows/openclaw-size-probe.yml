@@ -19,6 +19,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24.16.0'
+      - name: Measure Node runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          node_binary="$(readlink -f "$(command -v node)")"
+          node_root="$(dirname "$(dirname "$node_binary")")"
+          echo "Architecture: $(uname -m)"
+          echo "Node version: $(node --version)"
+          echo "Node binary bytes: $(stat -c %s "$node_binary")"
+          echo "Node distribution disk KiB: $(du -sk "$node_root" | cut -f1)"
+          echo "Node distribution apparent bytes: $(du -sb "$node_root" | cut -f1)"
       - name: Measure production installation
         shell: bash
         run: |
