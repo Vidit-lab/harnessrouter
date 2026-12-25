@@ -1,0 +1,35 @@
+name: OpenClaw size probe
+
+on:
+  push:
+    branches: [codex/openclaw-size-probe]
+    paths: [.github/workflows/openclaw-size-probe.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.16.0'
+      - name: Measure production installation
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Architecture: $(uname -m)"
+          echo "Node: $(node --version)"
+          npm view openclaw@2026.10.10 version engines dist.unpackedSize --json
+          mkdir -p "$RUNNER_TEMP/openclaw-probe"
+          cd "$RUNNER_TEMP/openclaw-probe"
+          npm install --omit=dev --ignore-scripts --no-audit --no-fund --save-exact openclaw@2026.10.10
+          echo "Installed node_modules size (KiB): $(du -sk node_modules | cut -f1)"
+          echo "Installed node_modules size (bytes, apparent): $(du -sb node_modules | cut -f1)"
+          node_modules/.bin/openclaw --version
+          df -h "$RUNNER_TEMP"
